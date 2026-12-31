@@ -354,7 +354,7 @@ export const SUB_QUESTS: SubQuestEntry[] = [
     id: 'sq-31-a-new-leaf',
     number: 31,
     name: 'A New Leaf',
-    chapter: 'Chapter 7 (or Ch. 8)',
+    chapter: 'Chapter 7',
     category: 'party',
     giver: 'Rain — Airship Enterprise Deck',
     objective:

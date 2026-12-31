@@ -34,7 +34,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
       'Fight 3 (Iron Giant): chip away with Lightning or Water until the scripted [[SPOILER:King of Dragons|Bahamut]] preview ends the Prologue and shifts the story to Rain and Lasswell.',
     ],
     tips: [
-      'Difficulty (Casual, Normal, Expert) can be changed anytime outside combat in Options → Gameplay with zero penalty to trophies or story.',
+      'Compared with Normal, Casual gives enemies 0.6× HP. Expert raises enemy HP and Stagger Gauge to 1.6× and gives you 1.5× Mastery Points (MRP). EXP and Gil stay the same. Change difficulty in Options → Gameplay outside combat without affecting story or trophies.',
       'Watch the enemy icon on the Turn Timeline — red flames or an exclamation mark warn that a big attack is coming, which you can cancel by staggering the foe first.',
     ],
     inlineBosses: [
@@ -49,6 +49,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
       {
         name: 'Iron Giant (Scripted Preview)',
         level: 'Lv. 40',
+        hp: '89,999 (reported)',
         weaknesses: 'Lightning, Water',
         tactics: 'Do not worry about emptying its huge HP bar — survive a few turns and follow the prompt to end the Prologue.',
       },
@@ -253,7 +254,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     statChoice: {
       hero: 'Fina',
       location: 'After clearing Siren’s Tower (end of Chapter 1)',
-      options: ['+10 Max MP', 'Permanent Stamina boost', '+3 Spirit (stronger heals, Light magic & M.Def)'],
+      options: ['+10 Max MP', '+3 Stamina', '+3 Spirit (stronger heals, Light magic & M.Def)'],
       recommendation: 'Pick +3 Spirit to boost Fina’s Sanctity and healing power all game, or +10 MP if you prefer deeper casting reserves.',
     },
     inlineBosses: [
@@ -545,7 +546,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     statChoice: {
       hero: 'Nichol',
       location: 'End of Chapter 3 (Olderion)',
-      options: ['Permanent Max HP boost (+10 to +30)', '+3 Magic (stronger Water spells)', '+3 Speed (faster turn-one Formations)'],
+      options: ['+30 Max HP', '+3 Magic (stronger Water spells)', '+3 Speed (faster turn-one Formations)'],
       recommendation: 'Pick +3 Speed so Nichol opens boss fights first with Formations, or +3 Magic for stronger Water bursts.',
     },
     inlineBosses: [
@@ -679,7 +680,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     trackableId: 'wt-10-ch4b-castle-enterprise',
     objectives: [
       'Warning — Unwarned Lock-In: Entering [[SPOILER:Ch. 4 Gunner|Jake]]’s room commits you straight into Zoldaad Castle until Chapter 4 ends (though the Castle reopens later via Castle Plaza). Save and stock supplies first!',
-      'Clear Zoldaad Dungeon (grab Dungeon Key from soldiers; optionally farm Gargoyles for their rare Vita Cloak drop while random battles are active here) and accept the guard’s free Turbo Ether gift.',
+      'Clear Zoldaad Dungeon: get the Dungeon Key from the soldiers and accept the guard’s free Turbo Ether. If you want the Vita Cloak, farm Lv. 28 Gargoyles in Zoldaad Castle while random battles are active (3% rare drop, reported). Don’t count on coming back for it later.',
       'Defeat the Emperor of Zoldaad in the Throne Room (use Carbuncle to bounce his status spells back while clearing his soldiers first).',
       'Defeat Lazarov (clear his varied test subjects first, then break Lazarov with Earth) followed by Evan aboard Enterprise (note one hero’s Vision is temporarily unequipped for Evan’s clash).',
       'Pick [[SPOILER:Ch. 4 Gunner|Jake]]’s permanent stat-boost dialogue choice at the close of Chapter 4 / start of Chapter 5.',
@@ -749,10 +750,10 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     ],
     objectives: [
       'Fly to Mysidia, the Magiapolis and recruit [[SPOILER:Mysidia Sage|Sakura]] at her house. Buy Safety Bits (4,000 Gil) and clear all 3 Mog Tag quests for an early Magicite Cryst!',
-      'Visit the 4 Airship Sanctums of Light: Clive (SW of Mitra), Bartz (N of Mysidia), Vaan (Mysidia, near Victoria’s Shrine — rush Vaan to MR9 Double Gil!), and Lightning (SE of Mysidia).',
+      'Visit the 4 Airship Sanctums of Light: Clive (SW of Mitra), Bartz (N of Mysidia), Vaan (Mysidia, west of Magiapolis near Victoria’s Shrine), and Lightning (SE of Mysidia). Vaan’s Double Gil unlocks at Mastery Rank 9.',
       'Deliver potions to Village of Sunioo, defeat Slagworm outside (Wind-weak; wear Star Pendants for Poison), and choose [[SPOILER:Mysidia Sage|Sakura]]’s permanent stat-boost dialogue option.',
       'Knock out Chapter 5’s big side-quest wave: Victoria Revivified (Victoria Vision — rush MR7 for +50% MRP!), Forger of Wills (Aileen Vision & Forge unlock), The Call from Beyond (Camille Vision) → O General! My General! (Wilhelm Vision), Battle at the Big Bridge (recover Genji Gloves + win Genji Armor!), plus party substories Beyond the Blue (Lid), Nichol’s Duty (Nichol + Leviathan Esper), and Token Legacy (rest at a town inn first → unlocks Errand’s End for Amelia Vision).',
-      'Bind Ifrit (southern Zoldaad volcano) and Shiva (snowstorm island west of Mysidia), grab Ancient Bow from Chloe in Felicitas and Ancient Accessory in Quarry Cave (W Zoldaad), and challenge [[SPOILER:Whirlpool Boss|Sephiroth]] at Whirlpool Hollow once Lv. 45+.',
+      'Fly to the volcano east of Zoldaad’s Imperial Capital for Ifrit and to the snowstorm island west of Mysidia for Shiva. Grab Ancient Bow from Chloe in Felicitas and Ancient Accessory in Quarry Cave (W Zoldaad). Challenge [[SPOILER:Whirlpool Boss|Sephiroth]] at Whirlpool Hollow once Lv. 45+.',
     ],
     tips: [
       'Farm Gil Snappers north of Salome Cave (13,000 Gil base, 33,800 with Vaan Double Gil + Overkill) to buy all Chapter 5 Airship exclusives effortlessly.',
@@ -1210,6 +1211,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     ],
     tips: [
       'Outfit ALL 8 party members with decent gear and Visions before the portal so reserve swaps in the All-Out Battle hit hard.',
+      'If you want to try [[SPOILER:Crater Superboss|Ultima Weapon]] early, leave the Great Hall by the east exit before stepping into the white portal and talk to Evan aboard the Airship (reported Chapter 8 unlock). The encounter is also available on a cleared save.',
       'There is only one ending and no New Game+ — your starred Cleared Save is your permanent 100% file.',
     ],
     inlineBosses: [

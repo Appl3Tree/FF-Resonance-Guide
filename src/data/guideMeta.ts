@@ -138,7 +138,7 @@ export const PLATFORM_EDITIONS = [
   {
     platform: 'Nintendo Switch',
     achievements: 'No platform trophy system',
-    performance: 'Portable & docked play (~8.6 GB digital)',
+    performance: '30 fps cap (reported for the Switch 1 release; native resolution not published) · Portable and docked play (~8.6 GB digital)',
     notes: 'Standard physical cartridge (no mandatory download). Cannot upgrade or transfer saves to Switch 2.',
   },
 ];

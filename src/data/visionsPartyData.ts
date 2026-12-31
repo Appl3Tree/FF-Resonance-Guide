@@ -55,7 +55,7 @@ export const HEROES: HeroEntry[] = [
     uniqueMechanics:
       'One of only two heroes who can use Summon Esper (unlocked after beating Siren in Chapter 1). Highest Spirit in the party with Cure through Curaga, Esuna, Raise, Arise, Reraise, Light Veil, Cheer, Arcane Guard, Entrust, and story-unlocked Holy in Chapter 6.',
     statChoiceTip:
-      'Ch. 1 after Siren’s Tower: pick +3 Spirit (boosts healing, Magic Defense, and Light damage) or +10 MP for longer dungeon runs (Stamina is the third option).',
+      'Ch. 1 after Siren’s Tower: pick +3 Spirit for healing, Magic Defense, and Light damage, +10 MP for longer dungeon runs, or +3 Stamina for physical defense.',
     substoryTitle: 'Shimmering Reflections',
     substoryReward: 'Blessed Pendant + permanent Fina boost (HP +100, MP +30, SPR +30, MAG +20)',
     substoryTrackableId: 'sub-05-fina',
@@ -91,7 +91,7 @@ export const HEROES: HeroEntry[] = [
     uniqueMechanics:
       'Uses party-wide Formation stances (Assail, Charge, Bulwark, Regroup) plus Tactic: Fluid Warfare (two turns in a row), Libra, Dispel, Dispelga, Slow, Slowga, Faith, and God of Water’s Blessing. Tied with Lasswell for the highest Speed.',
     statChoiceTip:
-      'Ch. 3 end in Olderion: pick +3 Speed for turn-one Formations or +3 Magic for stronger Water spells (a Max HP boost is also offered).',
+      'Ch. 3 end in Olderion: pick +3 Speed for turn-one Formations, +3 Magic for stronger Water spells, or +30 HP if you ask for more strategy pointers.',
     substoryTitle: 'Nichol’s Duty',
     substoryReward:
       'Enchanted Ring, Leviathan Esper, + permanent Nichol boost (HP +100, MP +30, MAG +30, SPD +20)',
@@ -387,9 +387,9 @@ export const VISIONS: VisionEntry[] = [
     name: 'Vaan',
     origin: 'FFXII',
     role: 'Breaker',
-    unlockChapter: 'Chapter 5 (Airship)',
+    unlockChapter: 'Chapter 5 (Airship; Mysidia Sage’s house objective)',
     method: 'Sanctum of Light (3 questions; any answers work)',
-    location: 'Mysidia, near Victoria’s Shrine (by the Tower of Mysidia plateau)',
+    location: 'Mysidia — west of Magiapolis (near Victoria’s Shrine)',
     kitHighlights: 'Physical Fire and Earth attacks, Haste, Gil Farmer, and Double Gil at MR9 (applies to the whole party).',
     resonanceName: 'True Pyroclasm',
     resonanceEffect: 'Area Fire physical damage with a guaranteed Steal from targets.',
@@ -575,8 +575,8 @@ export const ESPERS: EsperEntry[] = [
     id: 'esp-05-ifrit',
     trackableId: 'esp-05-ifrit',
     name: 'Ifrit',
-    unlockChapter: 'Chapter 5 (Airship; check southern Zoldaad volcano)',
-    location: 'Esper’s Dwelling in the southern Zoldaad volcano',
+    unlockChapter: 'Chapter 5 (after getting the Airship)',
+    location: 'Esper’s Dwelling in the volcano east of Zoldaad’s Imperial Capital',
     trialLevel: 'Lv. 33',
     trialHp: '96,000',
     weakness: 'Water (nullifies Fire)',
