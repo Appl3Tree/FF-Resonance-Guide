@@ -1,0 +1,115 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validCheckedMap(checked) {
+      return checked is map
+        && checked.size() <= 155
+        && checked.values().hasOnly([true])
+        && checked.keys().hasOnly([
+          'wt-01-prologue', 'wt-02-ch1a-grandshelt-mitra', 'wt-03-ch1b-kol-felicitas-kolobos',
+          'wt-04-ch1c-grandport-siren', 'wt-05-ch2a-dilmagia-thunderclap', 'wt-06-ch2b-forge-mobliz-wind',
+          'wt-07-ch3a-olderion-old-town', 'wt-08-ch3b-dorr-water-shrine', 'wt-09-ch4a-zoldaad-factory',
+          'wt-10-ch4b-castle-enterprise', 'wt-11-ch5a-airship-mysidia', 'wt-12-ch5b-ruins-library-tower',
+          'wt-13-ch6a-gronoa-gaberada-forge', 'wt-14-ch6b-miasma-sanctissimus', 'wt-15-ch7a-pharm-sian-rematches',
+          'wt-16-ch7b-wandering-lands', 'wt-17-ch8-crystal-tower', 'wt-18-postgame-maw-shards',
+          'wt-19-postgame-arms-ultima', 'wt-20-postgame-champion',
+          'vis-01-tronn', 'vis-02-leah', 'vis-03-wol', 'vis-04-terra', 'vis-05-cloud',
+          'vis-06-zidane', 'vis-07-noctis', 'vis-08-onion-knight', 'vis-09-firion', 'vis-10-tidus',
+          'vis-11-squall', 'vis-12-shantotto', 'vis-13-cecil', 'vis-14-yshtola', 'vis-15-clive',
+          'vis-16-bartz', 'vis-17-vaan', 'vis-18-lightning', 'vis-19-sephiroth', 'vis-20-camille',
+          'vis-21-wilhelm', 'vis-22-aileen', 'vis-23-victoria', 'vis-24-amelia', 'vis-25-charlotte',
+          'vis-26-ayaka',
+          'esp-01-siren', 'esp-02-ramuh', 'esp-03-carbuncle', 'esp-04-titan', 'esp-05-ifrit',
+          'esp-06-shiva', 'esp-07-leviathan', 'esp-08-odin', 'esp-09-bahamut',
+          'sub-01-lid', 'sub-02-nichol', 'sub-03-jake', 'sub-04-archwitch', 'sub-05-fina',
+          'sub-06-sakura', 'sub-07-lasswell', 'sub-08-rain',
+          'cm-01-marauder', 'cm-02-shoggoth', 'cm-03-rukh', 'cm-04-mindflayer', 'cm-05-gogmagog',
+          'cm-06-pyroviper', 'cm-07-salome', 'cm-08-jotunn', 'cm-09-malboro-varietas', 'cm-10-tartarosaurus',
+          'cm-11-catacumba', 'cm-12-humbaba', 'cm-13-necromonarch', 'cm-14-malboro-menace', 'cm-15-titanoraidos',
+          'arm-01-ragnarok', 'arm-02-sasuke', 'arm-03-artemis', 'arm-04-thor', 'arm-05-last-resort',
+          'arm-06-arcturus', 'arm-07-wizards-rod', 'arm-08-fire-birch', 'arm-09-tatenashi',
+          'arm-10-mirage-vest', 'arm-11-lordly-robes', 'arm-12-gold-hairpin',
+          'adam-01-fledgling2', 'adam-02-brawler2', 'adam-03-brawler3', 'adam-04-merchant1',
+          'adam-05-rugged-path', 'adam-06-radar1', 'adam-07-shards80', 'adam-08-shards89',
+          'col-shards-28', 'col-shards-60', 'col-shards-89', 'col-shards-99',
+          'col-radar-tier1', 'col-radar-tier2', 'col-radar-tier3',
+          'ship-01-adamantite', 'ship-02-cloak', 'ship-03-tome', 'ship-04-cryst', 'ship-05-generator',
+          'col-airship-ch5', 'col-airship-ch6', 'col-airship-ch7', 'col-jump-rope', 'col-mog-tag',
+          'tr-01-ultimate-fantasy', 'tr-02-journey-begins', 'tr-03-unite-skies', 'tr-04-olderion-blues',
+          'tr-05-revolucion', 'tr-06-search-truth', 'tr-07-winner-is', 'tr-08-past-glory',
+          'tr-09-aspirations-end', 'tr-10-defy-fate', 'tr-11-conscience-renewed', 'tr-12-kweh',
+          'tr-13-airship-enterprise', 'tr-14-just-getting-started', 'tr-15-arena-fighter',
+          'tr-16-career-fighter', 'tr-17-princess-reward', 'tr-18-memento', 'tr-19-gil-comes-goes',
+          'tr-20-making-lid-proud', 'tr-21-magicite-hunter', 'tr-22-bigger-they-are',
+          'tr-23-harder-they-fall', 'tr-24-struck-gold', 'tr-25-weapon-suits-user', 'tr-26-weaponsmith',
+          'tr-27-ancient-artifact', 'tr-28-legendary-arms', 'tr-29-priceless-experience',
+          'tr-30-first-step-mastery', 'tr-31-awakened-light', 'tr-32-visions-assemble',
+          'tr-33-will-crystallized', 'tr-34-vision-connoisseur', 'tr-35-espers-covenant',
+          'tr-36-sovereigns-planet', 'tr-37-keep-on-toes', 'tr-38-resonance-rapid-fire',
+          'tr-39-mechabo-mania', 'tr-40-my-name-is-ultima'
+        ]);
+    }
+
+    function validPreferences(prefs) {
+      return prefs is map
+        && prefs.keys().hasAll(['theme', 'platformMode', 'guideMode', 'spoilerSafe'])
+        && prefs.keys().hasOnly(['theme', 'platformMode', 'guideMode', 'spoilerSafe'])
+        && prefs.theme in ['dark', 'light']
+        && prefs.platformMode in ['ps5-steam-xbox', 'switch-complete']
+        && prefs.guideMode in ['story', 'platinum', 'true100']
+        && prefs.spoilerSafe is bool;
+    }
+
+    function validResonanceDoc(data) {
+      return data is map
+        && data.keys().hasAll([
+          'schemaVersion',
+          'guideSlug',
+          'checked',
+          'preferences',
+          'notes',
+          'lastVisitedStopId',
+          'clientUpdatedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'schemaVersion',
+          'guideSlug',
+          'checked',
+          'preferences',
+          'notes',
+          'lastVisitedStopId',
+          'clientUpdatedAt',
+          'updatedAt'
+        ])
+        && data.schemaVersion is int
+        && data.schemaVersion == 2
+        && data.guideSlug == 'ff-resonance'
+        && validCheckedMap(data.checked)
+        && validPreferences(data.preferences)
+        && data.notes is string
+        && data.notes.toUtf8().size() <= 16384
+        && data.lastVisitedStopId is string
+        && data.lastVisitedStopId.size() <= 64
+        && data.lastVisitedStopId.matches('^$|^[a-z0-9][a-z0-9_-]{0,63}$')
+        && data.clientUpdatedAt is int
+        && data.clientUpdatedAt >= 0
+        && data.clientUpdatedAt <= 8640000000000000
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId}/guides/ff-resonance {
+      allow get, delete: if owns(userId);
+      allow create, update: if owns(userId) && validResonanceDoc(request.resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
