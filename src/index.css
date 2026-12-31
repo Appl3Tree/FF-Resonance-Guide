@@ -1,0 +1,678 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   FINAL FANTASY RESONANCE — CRYSTAL RESONANCE ATLAS
+   Dark (Default): Lapis Starlight (deep sapphire-night + Resonance azure + Stagger gold)
+   Light: Grandshelt Daylight Diorama (sunlit alabaster + porcelain + deep sapphire)
+   3-Surface Calmness: Flat canvas, clean 1px reading cards, accent reserved for moments.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #f6f8fc;
+  --surface-card: #ffffff;
+  --surface-elevated: #edf2f9;
+  --surface-topbar: rgba(246, 248, 252, 0.96);
+  --surface-rail: #eff4fb;
+  --surface-moment: radial-gradient(circle at 12% 16%, rgba(19, 94, 168, 0.08), transparent 56%),
+    #ffffff;
+
+  --ink-primary: #111c2e;
+  --ink-secondary: #31425d;
+  --ink-muted: #566a88;
+
+  --border-subtle: #d7e0ef;
+  --border-strong: #647b9e;
+
+  --accent-azure: #135ea8;
+  --accent-azure-soft: rgba(19, 94, 168, 0.09);
+  --accent-azure-border: rgba(19, 94, 168, 0.38);
+
+  --accent-gold: #7a530c;
+  --accent-gold-soft: rgba(122, 83, 12, 0.1);
+  --accent-gold-border: rgba(122, 83, 12, 0.42);
+
+  --accent-crimson: #b42334;
+  --accent-crimson-soft: rgba(180, 35, 52, 0.09);
+  --accent-crimson-border: rgba(180, 35, 52, 0.42);
+
+  --accent-emerald: #0d6b44;
+  --accent-emerald-soft: rgba(13, 107, 68, 0.09);
+  --accent-emerald-border: rgba(13, 107, 68, 0.42);
+
+  --btn-primary-bg: #135ea8;
+  --btn-primary-hover: #0f4e8c;
+  --btn-primary-text: #ffffff;
+
+  --modal-backdrop: rgba(17, 28, 46, 0.56);
+
+  --svg-canvas: #f8fafd;
+  --svg-node-bg: #ffffff;
+  --svg-node-alt: #edf2f9;
+  --svg-title: #135ea8;
+  --svg-label: #111c2e;
+  --svg-sub: #31425d;
+  --svg-line: #5d7496;
+  --svg-ally-bg: rgba(19, 94, 168, 0.12);
+  --svg-foe-bg: rgba(180, 35, 52, 0.11);
+  --svg-crest-bg: #0f1d35;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-canvas: #09101d;
+  --surface-card: #0f192b;
+  --surface-elevated: #15233b;
+  --surface-topbar: rgba(9, 16, 29, 0.95);
+  --surface-rail: #0c1424;
+  --surface-moment: radial-gradient(circle at 12% 16%, rgba(78, 197, 255, 0.1), transparent 56%),
+    #0f192b;
+
+  --ink-primary: #eef4ff;
+  --ink-secondary: #c5d3ea;
+  --ink-muted: #8ea4c6;
+
+  --border-subtle: #1f304d;
+  --border-strong: #4d6b9a;
+
+  --accent-azure: #4ec5ff;
+  --accent-azure-soft: rgba(78, 197, 255, 0.12);
+  --accent-azure-border: rgba(78, 197, 255, 0.42);
+
+  --accent-gold: #e8b85b;
+  --accent-gold-soft: rgba(232, 184, 91, 0.12);
+  --accent-gold-border: rgba(232, 184, 91, 0.42);
+
+  --accent-crimson: #ef6b73;
+  --accent-crimson-soft: rgba(239, 107, 115, 0.12);
+  --accent-crimson-border: rgba(239, 107, 115, 0.46);
+
+  --accent-emerald: #47cf95;
+  --accent-emerald-soft: rgba(71, 207, 149, 0.12);
+  --accent-emerald-border: rgba(71, 207, 149, 0.44);
+
+  --btn-primary-bg: #1565a8;
+  --btn-primary-hover: #1b7ac7;
+  --btn-primary-text: #ffffff;
+
+  --modal-backdrop: rgba(5, 10, 19, 0.78);
+
+  --svg-canvas: #0b1424;
+  --svg-node-bg: #111d32;
+  --svg-node-alt: #162540;
+  --svg-title: #4ec5ff;
+  --svg-label: #eef4ff;
+  --svg-sub: #c5d3ea;
+  --svg-line: #5d7cb0;
+  --svg-ally-bg: rgba(78, 197, 255, 0.16);
+  --svg-foe-bg: rgba(239, 107, 115, 0.16);
+  --svg-crest-bg: #09101d;
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  p,
+  li {
+    font-size: 0.875rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-azure);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: 'Cinzel', Georgia, serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  /* Navigation Chrome */
+  .res-topbar {
+    background-color: var(--surface-topbar);
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(8px);
+  }
+
+  .res-rail {
+    background-color: var(--surface-rail);
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .res-rail-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid transparent;
+    color: var(--ink-secondary);
+    text-align: left;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .res-rail-item:hover {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+  }
+
+  .res-rail-item-active {
+    background-color: var(--accent-azure-soft);
+    border-color: var(--accent-azure-border);
+    color: var(--ink-primary);
+  }
+
+  .res-skip-link {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+  }
+
+  /* Surface 2: Standard Reading Card (Clean 1px Hairline Border) */
+  .res-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+  }
+
+  /* Surface 3: Moment Card (Hero, Boss Guide, Milestone Highlights ONLY) */
+  .res-moment-card {
+    background: var(--surface-moment);
+    border: 1px solid var(--border-strong);
+    border-top: 2px solid var(--accent-azure);
+    border-radius: 0.875rem;
+  }
+
+  /* Surface 3b: Cutoff Card (Strictly Permanent Missables & Lock-Ins) */
+  .res-cutoff-card {
+    background-color: var(--accent-crimson-soft);
+    border: 1px solid var(--accent-crimson-border);
+    border-left: 3px solid var(--accent-crimson);
+    border-radius: 0.875rem;
+  }
+
+  /* Callouts */
+  .res-callout-azure {
+    background-color: var(--accent-azure-soft);
+    border: 1px solid var(--accent-azure-border);
+    border-radius: 0.75rem;
+  }
+
+  .res-callout-gold {
+    background-color: var(--accent-gold-soft);
+    border: 1px solid var(--accent-gold-border);
+    border-radius: 0.75rem;
+  }
+
+  .res-callout-crimson {
+    background-color: var(--accent-crimson-soft);
+    border: 1px solid var(--accent-crimson-border);
+    border-radius: 0.75rem;
+  }
+
+  .res-callout-emerald {
+    background-color: var(--accent-emerald-soft);
+    border: 1px solid var(--accent-emerald-border);
+    border-radius: 0.75rem;
+  }
+
+  /* Badges (Minimum 11px Floor, Restrained Palette) */
+  .res-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.375rem;
+    padding: 0.1875rem 0.5rem;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    font-weight: 600;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+  }
+
+  .res-badge-azure {
+    background-color: var(--accent-azure-soft);
+    border-color: var(--accent-azure-border);
+    color: var(--accent-azure);
+  }
+
+  .res-badge-gold {
+    background-color: var(--accent-gold-soft);
+    border-color: var(--accent-gold-border);
+    color: var(--accent-gold);
+  }
+
+  .res-badge-crimson {
+    background-color: var(--accent-crimson-soft);
+    border-color: var(--accent-crimson-border);
+    color: var(--accent-crimson);
+  }
+
+  .res-badge-emerald {
+    background-color: var(--accent-emerald-soft);
+    border-color: var(--accent-emerald-border);
+    color: var(--accent-emerald);
+  }
+
+  /* Buttons */
+  .res-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    border-radius: 0.625rem;
+    padding: 0.4375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .res-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .res-btn-primary {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid var(--accent-azure-border);
+  }
+
+  .res-btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover);
+    border-color: var(--accent-azure);
+  }
+
+  .res-btn-secondary {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+  }
+
+  .res-btn-secondary:hover:not(:disabled) {
+    border-color: var(--accent-azure);
+  }
+
+  .res-btn-ghost {
+    background-color: transparent;
+    color: var(--ink-secondary);
+    border: 1px solid transparent;
+  }
+
+  .res-btn-ghost:hover:not(:disabled) {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+  }
+
+  .res-btn-active {
+    background-color: var(--accent-azure-soft);
+    color: var(--accent-azure);
+    border: 1px solid var(--accent-azure-border);
+  }
+
+  .res-btn-danger {
+    background-color: var(--accent-crimson-soft);
+    color: var(--accent-crimson);
+    border: 1px solid var(--accent-crimson-border);
+  }
+
+  .res-btn-danger:hover:not(:disabled) {
+    border-color: var(--accent-crimson);
+  }
+
+  .res-btn-danger-solid {
+    background-color: #b42334;
+    color: #ffffff;
+    border: 1px solid #d13447;
+  }
+
+  .res-btn-danger-solid:hover:not(:disabled) {
+    background-color: #981b2a;
+  }
+
+  /* Inputs */
+  .res-input {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-primary);
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .res-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .res-input:focus {
+    border-color: var(--accent-azure);
+  }
+
+  /* Portaled Modals */
+  .res-modal-backdrop {
+    background-color: var(--modal-backdrop);
+    backdrop-filter: blur(4px);
+  }
+
+  .res-modal-panel {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-strong);
+    border-radius: 1rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+  }
+
+  /* Native Progress Bar (Zero Inline style= Needed) */
+  .res-progress {
+    appearance: none;
+    height: 0.5rem;
+    width: 100%;
+    border-radius: 9999px;
+    overflow: hidden;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .res-progress::-webkit-progress-bar {
+    background-color: var(--surface-elevated);
+    border-radius: 9999px;
+  }
+
+  .res-progress::-webkit-progress-value {
+    background: linear-gradient(90deg, var(--accent-azure), var(--accent-gold));
+    border-radius: 9999px;
+  }
+
+  .res-progress::-moz-progress-bar {
+    background: linear-gradient(90deg, var(--accent-azure), var(--accent-gold));
+    border-radius: 9999px;
+  }
+
+  /* Spoiler Inline Controls */
+  .res-spoiler-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    vertical-align: baseline;
+    background-color: var(--accent-gold-soft);
+    border: 1px solid var(--accent-gold-border);
+    color: var(--accent-gold);
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .res-spoiler-chip:hover {
+    border-color: var(--accent-gold);
+  }
+
+  .res-spoiler-revealed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 0.375rem;
+    padding: 0.0625rem 0.45rem;
+    font-weight: 500;
+    background-color: var(--accent-gold-soft);
+    border: 1px solid var(--accent-gold-border);
+    color: var(--ink-primary);
+  }
+
+  .res-spoiler-toggle-note {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  /* Inline SVG Schematic Classes (Strict CSP: Zero Inline style=) */
+  .res-svg-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .res-svg-shell {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .res-svg-scroll .res-svg-shell {
+    min-width: 640px;
+  }
+
+  .res-svg-canvas {
+    fill: var(--svg-canvas);
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+  }
+
+  .res-svg-strip {
+    fill: var(--svg-node-alt);
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+  }
+
+  .res-svg-node {
+    fill: var(--svg-node-bg);
+    stroke: var(--border-strong);
+    stroke-width: 1.25;
+  }
+
+  .res-svg-node-azure {
+    fill: var(--svg-node-bg);
+    stroke: var(--accent-azure);
+    stroke-width: 1.5;
+  }
+
+  .res-svg-node-gold {
+    fill: var(--svg-node-bg);
+    stroke: var(--accent-gold);
+    stroke-width: 1.5;
+  }
+
+  .res-svg-node-crimson {
+    fill: var(--svg-node-bg);
+    stroke: var(--accent-crimson);
+    stroke-width: 1.75;
+  }
+
+  .res-svg-node-emerald {
+    fill: var(--svg-node-bg);
+    stroke: var(--accent-emerald);
+    stroke-width: 1.5;
+  }
+
+  .res-svg-pill-ally {
+    fill: var(--svg-ally-bg);
+    stroke: var(--accent-azure);
+    stroke-width: 1.25;
+  }
+
+  .res-svg-pill-foe {
+    fill: var(--svg-foe-bg);
+    stroke: var(--accent-crimson);
+    stroke-width: 1.25;
+  }
+
+  .res-svg-pill-gold {
+    fill: var(--accent-gold-soft);
+    stroke: var(--accent-gold);
+    stroke-width: 1.25;
+  }
+
+  .res-svg-diamond-ring {
+    fill: none;
+    stroke: var(--accent-azure);
+    stroke-width: 1.75;
+  }
+
+  .res-svg-diamond-fill {
+    fill: var(--svg-ally-bg);
+    stroke: var(--accent-azure);
+    stroke-width: 1.75;
+  }
+
+  .res-svg-pip-gold {
+    fill: var(--accent-gold);
+  }
+
+  .res-svg-pip-azure {
+    fill: var(--accent-azure);
+  }
+
+  .res-svg-pip-crimson {
+    fill: var(--accent-crimson);
+  }
+
+  .res-svg-pip-emerald {
+    fill: var(--accent-emerald);
+  }
+
+  .res-svg-title {
+    fill: var(--svg-title);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .res-svg-kicker-azure {
+    fill: var(--accent-azure);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .res-svg-kicker-gold {
+    fill: var(--accent-gold);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .res-svg-kicker-crimson {
+    fill: var(--accent-crimson);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .res-svg-kicker-emerald {
+    fill: var(--accent-emerald);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .res-svg-label {
+    fill: var(--svg-label);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .res-svg-label-sm {
+    fill: var(--svg-label);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .res-svg-sub {
+    fill: var(--svg-sub);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .res-svg-line {
+    fill: none;
+    stroke: var(--svg-line);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .res-svg-arrow {
+    fill: var(--svg-line);
+  }
+
+  /* Brand Crest SVG Classes */
+  .res-crest-bg {
+    fill: var(--svg-crest-bg);
+  }
+
+  .res-crest-ring-outer {
+    fill: none;
+    stroke: #4ec5ff;
+    stroke-width: 2.3;
+    opacity: 0.9;
+  }
+
+  .res-crest-ring-inner {
+    fill: none;
+    stroke: #e8b85b;
+    stroke-width: 1.25;
+    opacity: 0.78;
+  }
+
+  .res-crest-diamond-outer {
+    fill: #133154;
+    stroke: #4ec5ff;
+    stroke-width: 2.2;
+  }
+
+  .res-crest-diamond-mid {
+    fill: #4ec5ff;
+    opacity: 0.28;
+  }
+
+  .res-crest-diamond-core {
+    fill: #e8b85b;
+  }
+
+  .res-crest-tick {
+    stroke: #4ec5ff;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+}

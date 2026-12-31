@@ -55,6 +55,12 @@ function cspPlugin(): Plugin {
     configResolved(config) {
       const readEnv = (key: string): string =>
         ((config.env?.[key] as string | undefined) ?? process.env[key] ?? '').trim();
+      const guideSlug = readEnv('VITE_GUIDE_SLUG');
+      if (guideSlug && guideSlug !== 'ff-resonance') {
+        throw new Error(
+          `Invalid VITE_GUIDE_SLUG "${guideSlug}": this build is strictly pinned to "ff-resonance".`,
+        );
+      }
       const apiKey = readEnv('VITE_FIREBASE_API_KEY');
       const authDomain = readEnv('VITE_FIREBASE_AUTH_DOMAIN');
       const projectId = readEnv('VITE_FIREBASE_PROJECT_ID');

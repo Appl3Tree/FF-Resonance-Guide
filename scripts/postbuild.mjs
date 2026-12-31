@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadEnv } from 'vite';
 
 const distDir = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(distDir, 'index.html');
@@ -51,17 +52,36 @@ const exactSet = (name, allowed) => {
   }
 };
 
-const hasFirebase = Boolean(
-  process.env.VITE_FIREBASE_API_KEY?.trim() &&
-    process.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() &&
-    process.env.VITE_FIREBASE_PROJECT_ID?.trim() &&
-    process.env.VITE_FIREBASE_APP_ID?.trim(),
-);
+const viteEnv = loadEnv('production', process.cwd(), 'VITE_');
+const readEnv = (key) => (process.env[key] ?? viteEnv[key] ?? '').trim();
+
+const guideSlug = readEnv('VITE_GUIDE_SLUG');
+if (guideSlug && guideSlug !== 'ff-resonance') {
+  fail(`Invalid VITE_GUIDE_SLUG "${guideSlug}": expected empty or "ff-resonance".`);
+}
+
+const apiKey = readEnv('VITE_FIREBASE_API_KEY');
+const authDomain = readEnv('VITE_FIREBASE_AUTH_DOMAIN');
+const projectId = readEnv('VITE_FIREBASE_PROJECT_ID');
+const appId = readEnv('VITE_FIREBASE_APP_ID');
+
+const hasFirebase = Boolean(apiKey && authDomain && projectId && appId);
 const VALID_AUTH_DOMAIN_RE =
   /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
-const authDomain = (process.env.VITE_FIREBASE_AUTH_DOMAIN ?? '').trim();
 if (authDomain && !VALID_AUTH_DOMAIN_RE.test(authDomain)) {
   fail(`Invalid VITE_FIREBASE_AUTH_DOMAIN in postbuild: "${authDomain}"`);
+}
+
+const allowDemoFirebase = process.env.ALLOW_DEMO_FIREBASE_BUILD === '1';
+if (
+  !allowDemoFirebase &&
+  (apiKey.toLowerCase() === 'demo-key' ||
+    authDomain.toLowerCase() === 'demo.firebaseapp.com' ||
+    /^demo-/i.test(projectId))
+) {
+  fail(
+    'Placeholder demo Firebase configuration detected (demo-key / demo.firebaseapp.com / demo-* projectId). Unset demo env vars or set ALLOW_DEMO_FIREBASE_BUILD=1 explicitly for smoke builds.',
+  );
 }
 
 exactSet('default-src', ["'self'"]);
