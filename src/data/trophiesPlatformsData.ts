@@ -135,7 +135,7 @@ export const TROPHIES: TrophyEntry[] = [
     earliestChapter: 'Chapter 7',
     description: 'Clear all party member substories.',
     guideTip:
-      'Complete all 8 character Sub Quests (Beyond the Blue, Nichol’s Duty, Token Legacy, Last Respite, Shimmering Reflections, Mysidia Ever Blooming, The Twin Titleholders, and A New Leaf). Clear Chapter 1’s Dream of an Idealist and The Weight of Mercy as well to be thorough.',
+      'Complete all 8 character substories — Beyond the Blue (Lid), Nichol’s Duty (Nichol), Token Legacy ([[SPOILER:Ch. 4 Gunner|Jake]]), Last Respite ([[SPOILER:8th Hero|Archwitch Fina]]), Shimmering Reflections (Fina), Mysidia, Ever Blooming ([[SPOILER:Mysidia Sage|Sakura]]), The Twin Titleholders (Lasswell), and A New Leaf (Rain). Unlocks in Chapter 7 upon finishing the 8th substory.',
   },
   {
     id: 'tr-12-kweh',

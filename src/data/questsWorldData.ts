@@ -146,7 +146,7 @@ export const SUB_QUESTS: SubQuestEntry[] = [
     name: 'Token Legacy',
     chapter: 'Chapter 5',
     category: 'party',
-    giver: '[[SPOILER:Ch. 4 Gunner|Jake]] — Rest at any town inn after Sunioo → Zoldaad Slums',
+    giver: '[[SPOILER:Ch. 4 Gunner|Jake]] — Chapter 5 during Go to the Nameless Ruins (rest at any town inn after Sunioo → Zoldaad Slums)',
     objective:
       'Meet the Info Dealer in Zoldaad Slums, ride the Timber Tracks from Capital Station to Kellis Station, and speak with Shera in Zoldaad Castle. Unlocks Errand’s End.',
     rewards: 'Trick Coin + permanent [[SPOILER:Ch. 4 Gunner|Jake]] stat boost (HP +100, MP +30, STR +30, STA +20)',
@@ -158,7 +158,7 @@ export const SUB_QUESTS: SubQuestEntry[] = [
     name: 'Errand’s End',
     chapter: 'Chapter 5',
     category: 'vision',
-    giver: 'Noticeboard — Zoldaad, the Imperial Capital (after Token Legacy)',
+    giver: 'Noticeboard — Zoldaad, the Imperial Capital (Chapter 5 during Go to the Nameless Ruins, after Token Legacy)',
     objective:
       'Show Amelia’s wanted poster to Shera, track Amelia to Olderion and Waterfall Way, then check the Zoldaad noticeboard again.',
     rewards: 'Amelia Vision, Magicite',
@@ -170,7 +170,7 @@ export const SUB_QUESTS: SubQuestEntry[] = [
     name: 'Forger of Wills',
     chapter: 'Chapter 5',
     category: 'vision',
-    giver: 'Gossiping Girl — Dilmagia, the Machinopolis',
+    giver: 'Gossiping Girl — Dilmagia, the Machinopolis (Chapter 5 during Find Mysidia)',
     objective:
       'Meet Aileen at Dilmagia Shipyard, gather 3 leads (Dilmagia, Village of Kol, Rebel Hideout), and answer her 3 questions (“It’s a tool of harm” / “A way to rebel against troubling times” / “Craft weapons that suit each of us well”; unlimited retries).',
     rewards:
