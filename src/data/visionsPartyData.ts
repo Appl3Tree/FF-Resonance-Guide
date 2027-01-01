@@ -421,7 +421,7 @@ export const VISIONS: VisionEntry[] = [
     kitHighlights: 'Dark physical/magic skills, Firaga, Blizzaga, Thundaga, Curaga, Meteor, and high critical-hit passives.',
     resonanceName: 'True Octaslash',
     resonanceEffect: 'Heavy area non-elemental physical damage.',
-    spiritNote: 'Defeating his 3-phase battle (250,000 HP per phase) also drops a 3-Star Magicite Cryst.',
+    spiritNote: 'Defeating his 3-phase battle (250,000 HP single bar) also has an 8% (reported) chance to drop a 3-Star Magicite Cryst.',
   },
   {
     id: 'vis-20-camille',

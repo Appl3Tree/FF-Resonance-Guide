@@ -31,6 +31,12 @@ import {
 } from '../src/lib/spoilerText';
 import { ALL_TRACKABLES } from '../src/data/trackables';
 import { COMPANION_KEY, CUTOFF_GATES, STORAGE_KEY } from '../src/data/guideMeta';
+import { WALKTHROUGH_STOPS } from '../src/data/walkthroughData';
+import {
+  FULL_BESTIARY_CATALOG,
+  STEAL_DROP_INDEX,
+  getStopEncounterGroups,
+} from '../src/data/fullBestiaryCatalog';
 
 const DEV_JARGON_RE =
   /\b(?:Firestore|localStorage|JSON|schema|schemaVersion|guideSlug|slug|payload|checksum|prototype-pollution|PONR|trackable|canonical|telemetry|parity|invariant|fallback|offline-first|GameFAQs|dossier|ledger|compendium|mitigation|traversal|provenance|BiS|QoL)\b/i;
@@ -443,5 +449,112 @@ describe('firestore.rules <-> trackables 1:1 parity', () => {
     expect(rulesIds).toHaveLength(155);
     expect(new Set(rulesIds).size).toBe(155);
     expect([...rulesIds].sort()).toEqual([...trackableIds].sort());
+  });
+});
+
+describe('fullBestiaryCatalog & STEAL_DROP_INDEX integrity', () => {
+  it('contains all 409 unique placed enemies with zero ally/unplaced forms and accurate per-form loot locations', () => {
+    expect(FULL_BESTIARY_CATALOG).toHaveLength(409);
+    expect(new Set(FULL_BESTIARY_CATALOG.map((e) => e.id)).size).toBe(409);
+
+    // Zero internal "(ally)" forms in Ignis/Alluvion and zero unplaced Lv. 50 Adamandelion
+    const ignis = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-ignis')!;
+    const alluvion = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-alluvion')!;
+    const adamandelion = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-adamandelion')!;
+    expect(ignis.forms.some((f) => f.label.toLowerCase().includes('ally'))).toBe(false);
+    expect(alluvion.forms.some((f) => f.label.toLowerCase().includes('ally'))).toBe(false);
+    expect(adamandelion.forms.map((f) => f.lv)).toEqual([48]);
+
+    // Brachium retains all 6 phases (Phase 1/2/3 at Lv. 50 & Lv. 75); Ultima Weapon retains all 4 Modus labels & resistances
+    const brachium = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-brachium')!;
+    expect(brachium.forms).toHaveLength(6);
+    expect(brachium.forms.map((f) => f.label)).toContain('Phase 2');
+
+    const ultima = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-ultima-weapon')!;
+    expect(ultima.species).toBe('Machina');
+    expect(ultima.forms.map((f) => f.label)).toEqual([
+      'Modus Infernus',
+      'Modus Keraunos',
+      'Modus Cocytus',
+      'Modus Nemea',
+    ]);
+    expect(ultima.resists).toContain('Water, Light (half)');
+
+    // Ch. 6/7 spoiler bosses are redacted in Spoiler-Safe mode
+    const lasswellBoss = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-lasswell')!;
+    const umbraBoss = FULL_BESTIARY_CATALOG.find((e) => e.id === 'cat-umbra')!;
+    expect(formatSpoilerText(lasswellBoss.name, true)).toBe('Ally Duel');
+    expect(formatSpoilerText(umbraBoss.name, true)).toBe('Dark Knight');
+
+    // 129 unique steal/drop items with verified per-form categories & locations
+    expect(STEAL_DROP_INDEX).toHaveLength(129);
+    expect(new Set(STEAL_DROP_INDEX.map((x) => x.id)).size).toBe(129);
+
+    const vitaCloak = STEAL_DROP_INDEX.find((x) => x.id === 'loot-vita-cloak')!;
+    expect(vitaCloak.sources).toHaveLength(1);
+    expect(vitaCloak.sources[0].enemyLevel).toBe('Lv. 28');
+    expect(vitaCloak.sources[0].locations).toEqual(['Zoldaad Dungeon', 'Zoldaad Castle']);
+
+    const chefsKnife = STEAL_DROP_INDEX.find((x) => x.id === 'loot-chef-s-knife')!;
+    expect(chefsKnife.category).toBe('Scrolls & Battle Tools');
+    expect(chefsKnife.sources.some((s) => s.locations.includes('Battlefield (Prologue)'))).toBe(false);
+
+    const smokeBomb = STEAL_DROP_INDEX.find((x) => x.id === 'loot-smoke-bomb')!;
+    expect(smokeBomb.category).toBe('Scrolls & Battle Tools');
+
+    const carmineArmor = STEAL_DROP_INDEX.find((x) => x.id === 'loot-carmine-armor')!;
+    expect(carmineArmor.sources.every((s) => !s.locations.includes('Colosseum'))).toBe(true);
+  });
+
+  it('maps every one of the 20 walkthrough stops to non-empty inline area enemy groups without spoiler leaks', () => {
+    for (const stop of WALKTHROUGH_STOPS) {
+      const groups = getStopEncounterGroups(stop.id);
+      expect(groups.length, `Missing enemy groups for ${stop.id}`).toBeGreaterThan(0);
+      expect(groups.some((g) => g.enemies.length > 0)).toBe(true);
+    }
+
+    // Prologue stop should never expose Ch. 5 Battlefield enemies or Archwitch Fina
+    const prologueEnemies = getStopEncounterGroups('wt-01-prologue').flatMap((g) => g.enemies);
+    expect(prologueEnemies.some((e) => e.enemyId === 'cat-a-type-magitek-armor-plus')).toBe(false);
+    expect(prologueEnemies.some((e) => e.enemyId === 'cat-archwitch-fina')).toBe(false);
+
+    // Ch. 4A includes Lv. 30 Titan and excludes Airship-only Lv. 33 Ifrit; Ch. 5A includes Ifrit & collapses Sephiroth to 1 row
+    const ch4aEnemies = getStopEncounterGroups('wt-09-ch4a-zoldaad-factory').flatMap((g) => g.enemies);
+    expect(ch4aEnemies.some((e) => e.enemyId === 'cat-titan')).toBe(true);
+    expect(ch4aEnemies.some((e) => e.enemyId === 'cat-ifrit')).toBe(false);
+
+    const ch5aEnemies = getStopEncounterGroups('wt-11-ch5a-airship-mysidia').flatMap((g) => g.enemies);
+    expect(ch5aEnemies.some((e) => e.enemyId === 'cat-ifrit')).toBe(true);
+    expect(ch5aEnemies.filter((e) => e.enemyId === 'cat-sephiroth')).toHaveLength(1);
+
+    // Ch. 3B pairs Leviathan with Orbs of Light at Lake Dorr (not prematurely in Ch. 3A)
+    const ch3aEnemies = getStopEncounterGroups('wt-07-ch3a-olderion-old-town').flatMap((g) => g.enemies);
+    const ch3bEnemies = getStopEncounterGroups('wt-08-ch3b-dorr-water-shrine').flatMap((g) => g.enemies);
+    expect(ch3aEnemies.some((e) => e.enemyId === 'cat-leviathan')).toBe(false);
+    expect(ch3bEnemies.some((e) => e.enemyId === 'cat-leviathan')).toBe(true);
+
+    // Ch. 4B Zoldaad Dungeon/Castle stop includes Lv. 28 Gargoyle
+    const ch4bEnemies = getStopEncounterGroups('wt-10-ch4b-castle-enterprise').flatMap(
+      (g) => g.enemies,
+    );
+    expect(ch4bEnemies.some((e) => e.enemyId === 'cat-gargoyle' && e.lv === 28)).toBe(true);
+
+    // Ch. 7A includes Infernal Hollow (Ashasaur)
+    const ch7aEnemies = getStopEncounterGroups('wt-15-ch7a-pharm-sian-rematches').flatMap((g) => g.enemies);
+    expect(ch7aEnemies.some((e) => e.enemyId === 'cat-ashasaur')).toBe(true);
+  });
+
+  it('keeps zero developer jargon across fullBestiaryCatalog visible strings', () => {
+    const visible = [
+      ...FULL_BESTIARY_CATALOG.flatMap((e) => [
+        formatSpoilerText(e.name, true),
+        e.weaknesses,
+        e.resists,
+        ...e.locations.map((l) => formatSpoilerText(l, true)),
+        ...e.forms.map((f) => f.note ?? ''),
+      ]),
+      ...STEAL_DROP_INDEX.map((x) => x.item),
+    ].join('\n');
+    expect(DEV_JARGON_RE.test(visible)).toBe(false);
   });
 });

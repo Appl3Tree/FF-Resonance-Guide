@@ -299,6 +299,104 @@ export interface TrophyEntry {
   guideTip: string;
 }
 
+export type FullBestiaryRegion =
+  | 'Grandshelt'
+  | 'Dirnado'
+  | 'Olderion'
+  | 'Zoldaad'
+  | 'Mysidia & Airship'
+  | 'Gronoa'
+  | 'Pharm'
+  | 'Final Dungeon'
+  | 'Chamber of Arms'
+  | 'Colosseum'
+  | 'Ardra & Postgame';
+
+export interface FullBestiaryForm {
+  label: string;
+  lv: number;
+  hp: string;
+  weaknesses: string;
+  resists: string;
+  exp: string;
+  gil: string;
+  drop: string;
+  steal: string;
+  locations: readonly string[];
+  note?: string;
+}
+
+export interface FullBestiaryEntry {
+  id: string;
+  name: string;
+  kind: 'enemy' | 'boss';
+  species: string;
+  levelMin: number;
+  levelMax: number;
+  levelDisplay: string;
+  hpDisplay: string;
+  weaknesses: string;
+  resists: string;
+  locations: readonly string[];
+  regions: readonly FullBestiaryRegion[];
+  hasSteal: boolean;
+  hasDrop: boolean;
+  forms: readonly FullBestiaryForm[];
+}
+
+export type StealDropCategory =
+  | 'Equipment & Accessories'
+  | 'Magicite, Keys & Valuables'
+  | 'Scrolls & Battle Tools'
+  | 'Recovery & MP Items';
+
+export interface StealDropSource {
+  enemyId: string;
+  enemyName: string;
+  enemyKind: 'enemy' | 'boss';
+  enemyLevel: string;
+  method: 'steal' | 'drop';
+  rateNote: string;
+  locations: readonly string[];
+}
+
+export interface StealDropIndexEntry {
+  id: string;
+  item: string;
+  category: StealDropCategory;
+  sources: readonly StealDropSource[];
+}
+
+export interface StopEncounterAreaSpec {
+  area: string;
+  isOverworld?: boolean;
+  minLevel?: number;
+  maxLevel?: number;
+}
+
+export interface StopEncounterEnemyRow {
+  enemyId: string;
+  name: string;
+  kind: 'enemy' | 'boss';
+  species: string;
+  formLabel: string;
+  lv: number;
+  hp: string;
+  weaknesses: string;
+  resists: string;
+  drop: string;
+  steal: string;
+  note?: string;
+}
+
+export interface StopEncounterGroup {
+  area: string;
+  isOverworld: boolean;
+  enemies: StopEncounterEnemyRow[];
+}
+
+export type BestiarySubTab = 'curated' | 'catalog' | 'loot';
+
 export interface SearchDocument {
   id: string;
   title: string;
@@ -306,5 +404,7 @@ export interface SearchDocument {
   body: string;
   view: ViewId;
   stopId?: string;
+  query?: string;
+  bestiaryTab?: BestiarySubTab;
   badge: string;
 }

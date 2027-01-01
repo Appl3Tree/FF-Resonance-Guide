@@ -17,11 +17,13 @@ const dataFiles = [
   'src/data/questsWorldData.ts',
   'src/data/armsGearData.ts',
   'src/data/bestiaryFarmingData.ts',
+  'src/data/fullBestiaryCatalog.ts',
   'src/data/trophiesPlatformsData.ts',
 ];
 
 const INTERNAL_KEY_PROPS = new Set([
   'id',
+  'enemyId',
   'stopId',
   'trackableId',
   'substoryTrackableId',
@@ -95,6 +97,13 @@ const safeProbes = [
   'crater superboss',
   'whirlpool boss',
   '8th hero',
+  'vita cloak',
+  'master tonberry',
+  'chef’s knife',
+  'iron sandals',
+  'a-type magitek armor+',
+  'carmine armor',
+  'guardbreaker',
 ];
 
 const missingSafe = safeProbes.filter((probe) => !safeCorpus.includes(probe));
@@ -136,6 +145,7 @@ const forbiddenModules = [
   'questsWorldData',
   'armsGearData',
   'bestiaryFarmingData',
+  'fullBestiaryCatalog',
   'trophiesPlatformsData',
 ];
 
@@ -158,13 +168,26 @@ const checkEagerImports = (relPath) => {
   }
 };
 
+// Targeted Ch. 6/7 boss spoiler non-leak check inside fullBestiaryCatalog.ts
+const catalogSafeStrings = extractVisibleStrings('src/data/fullBestiaryCatalog.ts')
+  .map((s) => formatSpoiler(s, true))
+  .join('\n')
+  .toLowerCase();
+if (/\blasswell\b/i.test(catalogSafeStrings)) {
+  errors.push('Spoiler-safe catalog leak: "lasswell" appeared unredacted in fullBestiaryCatalog.ts');
+}
+if (/\bumbra\b/i.test(catalogSafeStrings)) {
+  errors.push('Spoiler-safe catalog leak: "umbra" appeared unredacted in fullBestiaryCatalog.ts');
+}
+
 checkEagerImports('src/data/trackables.ts');
 checkEagerImports('src/App.tsx');
+checkEagerImports('src/components/views/WalkthroughView.tsx');
 
 // 4. Verify dist/index.html (if built) does not preload firebase or any lazy data chunk
 const distIndexPath = path.resolve(ROOT, 'dist/index.html');
 const lazyChunkPattern =
-  /(?:firebase|visions-party-data|quests-world-data|arms-gear-data|bestiary-farming-data|trophies-platforms-data)/i;
+  /(?:firebase|visions-party-data|quests-world-data|arms-gear-data|bestiary-farming-data|full-bestiary-catalog|trophies-platforms-data)/i;
 
 if (fs.existsSync(distIndexPath)) {
   const html = fs.readFileSync(distIndexPath, 'utf8');

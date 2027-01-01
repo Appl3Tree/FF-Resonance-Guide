@@ -100,6 +100,22 @@
 
 ---
 
+---
+
+## Pass 7 — GameFAQs Deepening Multi-Pass Review (`T2-05`, 2027-01-01)
+
+Independent read-only review executed by `reviewer` (`ResonanceCodeReview`) across 5 lenses + `security-reviewer` (`ResonanceSecReview`):
+- **Security Audit (`security-reviewer`):** **0 findings** across XSS/DOM sinks, regex safety, strict CSP, `full-bestiary-catalog` lazy chunk isolation, external links, and 155/155 `firestore.rules` parity.
+- **Full-Stack / Factual / Voice / A11y / Perf Audit (`reviewer`):** Found **3 High, 5 Medium, and 4 Low** issues — **12 / 12 resolved** prior to final build & browser QA:
+  1. Redacted Ch. 6 `[[SPOILER:Ally Duel|Lasswell]]` and Ch. 7 `[[SPOILER:Dark Knight|Umbra]]` boss entries in `fullBestiaryCatalog.ts` and added targeted guards in `scripts/audit-search.mjs`.
+  2. Fixed `STOP_ENCOUNTER_AREAS` placement for Lv. 30 `Titan` (`wt-09`), `Leviathan` (`Lake Dorr` in `wt-08`), Airship-gated `Ifrit` (`wt-11`), and `Infernal Hollow` (`wt-15`).
+  3. Updated `visionsPartyData.ts` (`vis-19-sephiroth`) to match the single `250,000` HP bar and `8% reported` Magicite Cryst drop.
+  4. Restored `Brachium`'s 6 phases, collapsed 0-EXP duplicate `Second Form` rows on `Alpherg`/`Elnath`/`Nunki`, ordered `Nunki`/`Sol` phases chronologically, and replaced raw parser suffixes with clean labels (`Modus Infernus–Nemea`, `Phase 1–3`).
+  5. Collapsed multi-stance boss rows in `getStopEncounterGroups` (cached via `Map`) and counted distinct `enemyId`s in `InlineAreaEnemiesDrawer`, gating table rendering on `open` so closed drawers mount zero hidden `<tr>` rows.
+  6. Fixed `BestiaryFarmingView` deep-jump filter resets on empty queries, exact-name ranking (`Dragon`/`Bomb`/`Sol` rank #1), stale catalog filter reset on `"Search All 409 Enemies →"`, and spoiler-alias retention when toggling `Spoilers: Shown`.
+  7. Completed full WAI-ARIA Tabs semantics (`id`, `aria-controls`, roving `tabIndex`, `ArrowLeft`/`ArrowRight`/`Home`/`End`, `role="tabpanel"` + `aria-labelledby`) and `role="status"`/`role="alert"` async announcements.
+  8. Removed meta provenance wording from `walkthroughData.ts`, title-cased `Corpse Flower`/`Iron Bat`, tagged rare-only steals `(rare)`, added `min-w-[480px]` to inline enemy tables, added `WeakMap` pre-indexing to `searchDocuments`, and guarded `WalkthroughView.tsx` in `audit-search.mjs`.
+
 ## Verification Matrix
 
 - **Typecheck (`npx tsc --noEmit`):** Verified clean (`0` errors).

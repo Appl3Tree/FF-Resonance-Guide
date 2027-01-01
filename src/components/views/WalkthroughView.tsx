@@ -1,11 +1,249 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { GuideMode, WalkthroughStop } from '../../types/guide';
+import type { GuideMode, StopEncounterGroup, WalkthroughStop } from '../../types/guide';
 import type { WakeLockController } from '../../hooks/useGuideProgress';
 import { WALKTHROUGH_STOPS } from '../../data/walkthroughData';
 import { TRACKABLE_BY_ID } from '../../data/trackables';
 import { isTrackableInGuideMode } from '../../lib/progressAndGate';
 import { formatSpoilerText } from '../../lib/spoilerText';
 import { SpoilerText } from '../ui/SpoilerText';
+
+type CatalogModule = typeof import('../../data/fullBestiaryCatalog');
+
+let cachedCatalogModule: CatalogModule | null = null;
+let pendingCatalogPromise: Promise<CatalogModule> | null = null;
+
+function loadBestiaryCatalogModule(): Promise<CatalogModule> {
+  if (cachedCatalogModule) return Promise.resolve(cachedCatalogModule);
+  if (!pendingCatalogPromise) {
+    pendingCatalogPromise = import('../../data/fullBestiaryCatalog')
+      .then((mod) => {
+        cachedCatalogModule = mod;
+        return mod;
+      })
+      .catch((err) => {
+        pendingCatalogPromise = null;
+        throw err;
+      });
+  }
+  return pendingCatalogPromise;
+}
+
+function InlineAreaEnemiesDrawer({
+  stopId,
+  spoilerSafe,
+}: {
+  stopId: string;
+  spoilerSafe: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [groups, setGroups] = useState<StopEncounterGroup[] | null>(null);
+
+  const ensureLoaded = () => {
+    if (cachedCatalogModule) {
+      setGroups(cachedCatalogModule.getStopEncounterGroups(stopId));
+      setLoadFailed(false);
+      return;
+    }
+    setLoading(true);
+    setLoadFailed(false);
+    loadBestiaryCatalogModule()
+      .then((mod) => {
+        setGroups(mod.getStopEncounterGroups(stopId));
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoadFailed(true);
+        setLoading(false);
+      });
+  };
+
+  const totalCount = useMemo(() => {
+    if (!groups) return null;
+    const distinctIds = new Set<string>();
+    for (const g of groups) {
+      for (const foe of g.enemies) distinctIds.add(foe.enemyId);
+    }
+    return distinctIds.size;
+  }, [groups]);
+
+  return (
+    <div className="space-y-2.5">
+      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+        Enemies in This Area
+      </h3>
+      <details
+        className="res-card group"
+        open={open}
+        onToggle={(e) => {
+          const isOpen = e.currentTarget.open;
+          setOpen(isOpen);
+          if (isOpen && !groups && !loading) {
+            ensureLoaded();
+          }
+        }}
+      >
+        <summary className="cursor-pointer list-none px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-[var(--ink-primary)]">
+              Field Enemies, Weaknesses &amp; Loot
+            </span>
+            {totalCount !== null && (
+              <span className="res-badge font-mono">
+                {totalCount} {totalCount === 1 ? 'enemy' : 'enemies'}
+              </span>
+            )}
+          </div>
+          <span className="font-mono text-xs text-[var(--ink-muted)] group-open:hidden">
+            Show +
+          </span>
+          <span className="font-mono text-xs text-[var(--accent-azure)] hidden group-open:inline">
+            Hide −
+          </span>
+        </summary>
+
+        {open && (
+          <div className="border-t border-[var(--border-subtle)] p-4 space-y-4">
+            {loading && (
+              <p role="status" className="text-xs text-[var(--ink-muted)]">
+                Loading enemy list for this stop…
+              </p>
+            )}
+            {loadFailed && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--accent-crimson)]"
+              >
+                <span>Could not load the enemy list right now.</span>
+                <button
+                  type="button"
+                  onClick={ensureLoaded}
+                  className="res-btn res-btn-secondary min-h-8 px-2.5 py-1"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+            {groups && groups.length > 0 && (
+              <div className="space-y-4">
+                {groups.map((group) => (
+                  <div key={group.area} className="space-y-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+                        <SpoilerText text={group.area} spoilerSafe={spoilerSafe} />
+                      </h4>
+                      <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                        {group.enemies.length}{' '}
+                        {group.enemies.length === 1 ? 'enemy' : 'enemies'}
+                      </span>
+                    </div>
+                    {group.isOverworld && (
+                      <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                        World map pool: these enemies appear across different parts of this region’s
+                        overworld, so you may only see some of them along the main road.
+                      </p>
+                    )}
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] text-left border-collapse text-xs">
+                        <thead>
+                          <tr className="border-b border-[var(--border-subtle)] text-[var(--ink-muted)]">
+                            <th className="py-2 pr-3 font-semibold">Enemy</th>
+                            <th className="py-2 px-2 font-semibold whitespace-nowrap">Lv / HP</th>
+                            <th className="py-2 px-2 font-semibold">Weak / Resists</th>
+                            <th className="py-2 pl-2 font-semibold">Drops &amp; Steals</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--border-subtle)]">
+                          {group.enemies.map((foe, idx) => {
+                            const showFormLabel =
+                              foe.formLabel && foe.formLabel !== `Lv. ${foe.lv}`;
+                            return (
+                              <tr key={`${foe.enemyId}-${foe.lv}-${foe.hp}-${idx}`}>
+                                <td className="py-2 pr-3 align-top font-medium text-[var(--ink-primary)]">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <SpoilerText text={foe.name} spoilerSafe={spoilerSafe} />
+                                    {foe.kind === 'boss' && (
+                                      <span className="res-badge res-badge-gold">Boss</span>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] font-normal text-[var(--ink-muted)]">
+                                    {foe.species}
+                                    {showFormLabel ? (
+                                      <>
+                                        {' · '}
+                                        <SpoilerText
+                                          text={foe.formLabel}
+                                          spoilerSafe={spoilerSafe}
+                                        />
+                                      </>
+                                    ) : null}
+                                    {foe.note ? (
+                                      <>
+                                        {' · '}
+                                        <SpoilerText text={foe.note} spoilerSafe={spoilerSafe} />
+                                      </>
+                                    ) : null}
+                                  </p>
+                                </td>
+                                <td className="py-2 px-2 align-top font-mono whitespace-nowrap text-[var(--ink-secondary)]">
+                                  Lv. {foe.lv}
+                                  <br />
+                                  <span className="text-[11px] text-[var(--ink-muted)]">
+                                    {foe.hp} HP
+                                  </span>
+                                </td>
+                                <td className="py-2 px-2 align-top text-[var(--ink-secondary)]">
+                                  <p>
+                                    <strong className="text-[var(--accent-gold)]">Weak: </strong>
+                                    {foe.weaknesses}
+                                  </p>
+                                  {foe.resists !== 'None' && (
+                                    <p className="text-[11px] text-[var(--ink-muted)]">
+                                      Resists: {foe.resists}
+                                    </p>
+                                  )}
+                                </td>
+                                <td className="py-2 pl-2 align-top text-[var(--ink-secondary)]">
+                                  {foe.drop === 'None' && foe.steal === 'None' ? (
+                                    <span className="text-[var(--ink-muted)]">None</span>
+                                  ) : (
+                                    <>
+                                      {foe.drop !== 'None' && (
+                                        <p>
+                                          <strong className="text-[var(--ink-primary)]">
+                                            Drop:{' '}
+                                          </strong>
+                                          <SpoilerText text={foe.drop} spoilerSafe={spoilerSafe} />
+                                        </p>
+                                      )}
+                                      {foe.steal !== 'None' && (
+                                        <p>
+                                          <strong className="text-[var(--accent-azure)]">
+                                            Steal:{' '}
+                                          </strong>
+                                          <SpoilerText text={foe.steal} spoilerSafe={spoilerSafe} />
+                                        </p>
+                                      )}
+                                    </>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </details>
+    </div>
+  );
+}
 
 const AIRSHIP_ONLY_CUTOFF_STOPS: Record<string, true> = {
   'wt-14-ch6b-miasma-sanctissimus': true,
@@ -591,6 +829,9 @@ export function WalkthroughView({
                   </div>
                 </div>
               )}
+
+              {/* Inline Collapsible Area Enemies & Loot (Lazy-Loaded) */}
+              <InlineAreaEnemiesDrawer stopId={stop.id} spoilerSafe={spoilerSafe} />
 
               {/* Inline Collapsible Shop Tables */}
               {stop.inlineShops && stop.inlineShops.length > 0 && (

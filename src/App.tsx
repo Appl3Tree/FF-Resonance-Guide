@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GuideMode, SyncStatus, ViewId } from './types/guide';
+import type { BestiarySubTab, GuideMode, SyncStatus, ViewId } from './types/guide';
 import { GUIDE_SUBTITLE, GUIDE_TITLE, HUB_URL, NAV_VIEWS } from './data/guideMeta';
 import { WALKTHROUGH_STOPS } from './data/walkthroughData';
 import { useGuideProgress, useWakeLock } from './hooks/useGuideProgress';
@@ -84,9 +84,12 @@ export default function App() {
   const [jumpTarget, setJumpTarget] = useState<WalkthroughJumpTarget | null>(() =>
     initialRoute.stopId ? { stopId: initialRoute.stopId, seq: 1 } : null,
   );
-  const [viewQuery, setViewQuery] = useState<{ view: ViewId; query: string; seq: number } | null>(
-    null,
-  );
+  const [viewQuery, setViewQuery] = useState<{
+    view: ViewId;
+    query: string;
+    bestiaryTab?: BestiarySubTab;
+    seq: number;
+  } | null>(null);
   const [focusMode, setFocusMode] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -221,7 +224,7 @@ export default function App() {
   }, [authModalOpen, showConflictModal, searchOpen, mobileNavOpen]);
 
   const navigateTo = useCallback(
-    (view: ViewId, stopId?: string, query?: string) => {
+    (view: ViewId, stopId?: string, query?: string, bestiaryTab?: BestiarySubTab) => {
       setActiveView(view);
       setMobileNavOpen(false);
       const nextHash = `#${stopId ?? view}`;
@@ -234,8 +237,13 @@ export default function App() {
         setJumpTarget((prev) => ({ stopId, seq: (prev?.seq ?? 0) + 1 }));
       } else {
         setJumpTarget(null);
-        if (query && query.trim().length > 0) {
-          setViewQuery((prev) => ({ view, query: query.trim(), seq: (prev?.seq ?? 0) + 1 }));
+        if ((query && query.trim().length > 0) || bestiaryTab) {
+          setViewQuery((prev) => ({
+            view,
+            query: query?.trim() ?? '',
+            bestiaryTab,
+            seq: (prev?.seq ?? 0) + 1,
+          }));
         } else {
           setViewQuery(null);
         }

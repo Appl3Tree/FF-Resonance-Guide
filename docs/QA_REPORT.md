@@ -56,3 +56,26 @@ Tested with Playwright headless Chromium + `@axe-core/playwright` (`wcag2a`, `wc
 - `03-svg-lapis-progression-dark.png`: `LapisProgressionAndCutoffsSvg` verified crisp — symmetric padding on all 10 chapter nodes, clean connectors and legend, zero overlap.
 - `04-svg-arms-adamantite-dark.png`: `EndgameArmsAndAdamantiteSvg` verified crisp — `AILEEN'S FORGE — Enterprise (Ch. 6+)` accurate and aligned across both tracks.
 - `07-walkthrough-tablet-light.png` & `08-walkthrough-mobile-dark.png`: Clean responsive wrapping, zero horizontal overflow, clear `8th Hero [reveal]` spoiler chip.
+
+---
+
+## 3. GameFAQs Deepening QA (`T2-05`, 2027-01-01 — 409-Enemy Bestiary, 129-Item Steal/Drop Index & Inline Walkthrough Enemies)
+
+### Automated Verification (Post-Final-Edit, All Green)
+- `npm run typecheck` (`tsc -b`): **PASS**
+- `npm run lint` (`eslint .`): **PASS** (`0` warnings / `0` errors)
+- `npm test` (`vitest run`): **18 / 18 PASS** (including 409-enemy, 129-item, per-form location isolation, 20-stop encounter mapping, Brachium 6-phase, and Lasswell/Umbra spoiler-redaction regression tests)
+- `npm run build` (`vite build` + `postbuild.mjs`): **PASS** (`dist/404.html` verified; `full-bestiary-catalog` isolated at `42.77 kB` gzipped, `0` eager preload tags)
+- `npm run audit:all`: **PASS** (`audit:data` 409 Bestiary / 129 Steal & Drop / 155 trackables 1:1 with `firestore.rules`, `audit:missables`, `audit:search` 32 probes + 14 spoiler secrets + Lasswell/Umbra catalog redaction + `WalkthroughView.tsx` lazy guard)
+- `node ff-guides-orchestration/scripts/audit-player-voice.mjs FF-Resonance-Guide --check`: **PASS (`0 copy candidates`)**
+
+### Real Headless Chromium 4-Viewport Verification (`0` Console / `0` Page / `0` Network Errors)
+| Viewport | Tested Surfaces | Horizontal Overflow | Raw Markdown / Spoiler Tokens |
+| --- | --- | :---: | :---: |
+| `1440×900` (Dark & Light) | Walkthrough Stop 10 & Stop 14 Inline Drawers, Curated Bosses, Complete Bestiary (409), Steal & Drop Index (129), Command Palette | `0 px` | `0 / 0` |
+| `1024×768` (Dark) | Walkthrough Stop 10 Inline Drawer, Complete Bestiary (409), Steal & Drop Index (129) | `0 px` | `0 / 0` |
+| `768×1024` (Dark) | Walkthrough Stop 10 Inline Drawer, Complete Bestiary (409), Steal & Drop Index (129) | `0 px` | `0 / 0` |
+| `390×844` (Dark) | Walkthrough Stop 10 Inline Drawer, Complete Bestiary (409), Steal & Drop Index (129) | `0 px` | `0 / 0` |
+
+- **Verified Live Interactions:** WAI-ARIA `ArrowRight` keyboard tab switching; exact-name ranking (`"Dragon"` → #1); `Brachium` 6-phase per-form table expansion; `Vita Cloak` restricted to `Zoldaad Dungeon, Zoldaad Castle` (zero `Arcane Library`); `Chef’s Knife` under `Scrolls & Battle Tools` with `"View enemy →"` jump to `Master Tonberry`; Command Palette (`Ctrl+K`) Lasswell spoiler-safe filtering + `Vita Cloak` deep-jump to `Steal & Drop Index`; Stop 10 Zoldaad inline drawer (`Gargoyle` + `Vita Cloak`) and Stop 14 Sanctissimus Shrine inline drawer (`Ally Duel`, zero `Lasswell` leak, `Archaeoaevis` collapsed to 1 row).
+- **Screenshots Visually Inspected:** `01b-stop10-zoldaad-drawer-1440.png`, `02-complete-bestiary-1440.png`, `03-steal-drop-index-1440.png`, `04-complete-bestiary-mobile-390.png`, `05-walkthrough-drawer-mobile-390.png`, `06-complete-bestiary-light-1440.png`.

@@ -88,6 +88,7 @@ export default defineConfig({
             !dep.includes('quests-world-data') &&
             !dep.includes('arms-gear-data') &&
             !dep.includes('bestiary-farming-data') &&
+            !dep.includes('full-bestiary-catalog') &&
             !dep.includes('trophies-platforms-data'),
         ),
     },
@@ -101,6 +102,7 @@ export default defineConfig({
           if (id.includes('src/data/questsWorldData')) return 'quests-world-data';
           if (id.includes('src/data/armsGearData')) return 'arms-gear-data';
           if (id.includes('src/data/bestiaryFarmingData')) return 'bestiary-farming-data';
+          if (id.includes('src/data/fullBestiaryCatalog')) return 'full-bestiary-catalog';
           if (id.includes('src/data/trophiesPlatformsData')) return 'trophies-platforms-data';
           return undefined;
         },

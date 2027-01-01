@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { SearchDocument, ViewId } from '../../types/guide';
+import type { BestiarySubTab, SearchDocument, ViewId } from '../../types/guide';
 import { loadSearchDocuments, searchDocuments } from '../../data/searchIndex';
 import { formatSpoilerText } from '../../lib/spoilerText';
 
@@ -9,7 +9,7 @@ export interface CommandPaletteProps {
   onClose: () => void;
   onOpen?: () => void;
   spoilerSafe: boolean;
-  onNavigate: (view: ViewId, stopId?: string) => void;
+  onNavigate: (view: ViewId, stopId?: string, query?: string, bestiaryTab?: BestiarySubTab) => void;
 }
 
 export function CommandPalette({
@@ -132,7 +132,8 @@ export function CommandPalette({
 
   const chooseResult = (chosen: SearchDocument) => {
     navigatedRef.current = true;
-    onNavigate(chosen.view, chosen.stopId);
+    const resolvedQuery = chosen.query ? formatSpoilerText(chosen.query, spoilerSafe) : undefined;
+    onNavigate(chosen.view, chosen.stopId, resolvedQuery, chosen.bestiaryTab);
     onClose();
   };
 
@@ -155,7 +156,7 @@ export function CommandPalette({
             ref={inputRef}
             type="search"
             role="combobox"
-            aria-label="Search chapters, Visions, Espers, quests, Legendary Arms, bosses, or trophies"
+            aria-label="Search chapters, all 409 enemies, steals and drops, Visions, Espers, quests, Legendary Arms, or trophies"
             aria-expanded={results.length > 0}
             aria-controls={results.length > 0 ? 'res-search-listbox' : undefined}
             aria-activedescendant={
@@ -175,7 +176,7 @@ export function CommandPalette({
                 chooseResult(results[activeIndex]);
               }
             }}
-            placeholder="Search chapters, Visions, Espers, quests, Legendary Arms, bosses, or trophies…"
+            placeholder="Search chapters, all 409 enemies, steals/drops, Visions, Espers, quests, or trophies…"
             className="flex-1 px-3 py-2 res-input"
           />
           <button

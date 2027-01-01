@@ -125,6 +125,7 @@ const visionsParsed = parseSource('src/data/visionsPartyData.ts');
 const questsParsed = parseSource('src/data/questsWorldData.ts');
 const armsParsed = parseSource('src/data/armsGearData.ts');
 const bestiaryParsed = parseSource('src/data/bestiaryFarmingData.ts');
+const fullCatalogParsed = parseSource('src/data/fullBestiaryCatalog.ts');
 const trophiesParsed = parseSource('src/data/trophiesPlatformsData.ts');
 
 const stops = getExportedArray(walkthroughParsed.sf, 'WALKTHROUGH_STOPS');
@@ -137,6 +138,8 @@ const merchantShips = getExportedArray(questsParsed.sf, 'MERCHANT_SHIPS');
 const legendaryArms = getExportedArray(armsParsed.sf, 'LEGENDARY_ARMS');
 const adamantiteSources = getExportedArray(armsParsed.sf, 'ADAMANTITE_SOURCES');
 const airshipBatches = getExportedArray(armsParsed.sf, 'AIRSHIP_MISSABLE_BATCHES');
+const fullBestiary = getExportedArray(fullCatalogParsed.sf, 'FULL_BESTIARY_CATALOG');
+const stealDropIndex = getExportedArray(fullCatalogParsed.sf, 'STEAL_DROP_INDEX');
 const trophies = getExportedArray(trophiesParsed.sf, 'TROPHIES');
 const cutoffGates = getExportedArray(guideMetaParsed.sf, 'CUTOFF_GATES');
 
@@ -150,8 +153,44 @@ const expectedCounts = [
   ['Merchant Ships', merchantShips.length, 5],
   ['Legendary Arms', legendaryArms.length, 12],
   ['Adamantite sources', adamantiteSources.length, 8],
+  ['Full Bestiary catalog entries', fullBestiary.length, 409],
+  ['Steal & Drop Index items', stealDropIndex.length, 129],
   ['Trophies', trophies.length, 40],
 ];
+
+// Verify unique IDs, zero ally forms, and accurate per-form loot locations in FULL_BESTIARY_CATALOG & STEAL_DROP_INDEX
+const catIdSet = new Set();
+for (const entry of fullBestiary) {
+  const id = getString(getProp(entry, 'id'));
+  if (!id) errors.push('FULL_BESTIARY_CATALOG entry missing id');
+  else if (catIdSet.has(id)) errors.push(`Duplicate FULL_BESTIARY_CATALOG id "${id}"`);
+  else catIdSet.add(id);
+  const locs = getStringArray(getProp(entry, 'locations'));
+  if (locs.length === 0) errors.push(`FULL_BESTIARY_CATALOG[${id}] has no locations`);
+}
+
+const lootIdSet = new Set();
+for (const loot of stealDropIndex) {
+  const id = getString(getProp(loot, 'id'));
+  const item = getString(getProp(loot, 'item'));
+  const cat = getString(getProp(loot, 'category'));
+  if (!id) errors.push('STEAL_DROP_INDEX entry missing id');
+  else if (lootIdSet.has(id)) errors.push(`Duplicate STEAL_DROP_INDEX id "${id}"`);
+  else lootIdSet.add(id);
+  if (id === 'loot-chef-s-knife' && cat !== 'Scrolls & Battle Tools') {
+    errors.push(`Chef's Knife must be in "Scrolls & Battle Tools", found "${cat}"`);
+  }
+  if (id === 'loot-smoke-bomb' && cat !== 'Scrolls & Battle Tools') {
+    errors.push(`Smoke Bomb must be in "Scrolls & Battle Tools", found "${cat}"`);
+  }
+  if (id === 'loot-vita-cloak') {
+    const rawLootText = loot.getText(fullCatalogParsed.sf);
+    if (rawLootText.includes('Arcane Library')) {
+      errors.push('loot-vita-cloak must not attribute Lv. 28 Gargoyle drop to Arcane Library');
+    }
+  }
+  if (!item) errors.push(`STEAL_DROP_INDEX[${id}] missing item label`);
+}
 
 for (const [label, actual, expected] of expectedCounts) {
   if (actual !== expected) errors.push(`${label}: expected ${expected}, found ${actual}`);
@@ -228,6 +267,7 @@ const allDataParsed = [
   questsParsed,
   armsParsed,
   bestiaryParsed,
+  fullCatalogParsed,
   trophiesParsed,
 ];
 
@@ -255,5 +295,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `[audit:data] PASS — 155 unique trackables aligned 1:1 with firestore.rules (${stops.length} stops, ${visions.length} Visions, ${espers.length} Espers, ${subQuests.length} Sub Quests, ${caveMasters.length} Cave Masters, ${legendaryArms.length} Legendary Arms, ${adamantiteSources.length} Adamantite, ${trophies.length} Trophies / ${xboxGSum}G, zero placeholders).`,
+  `[audit:data] PASS — 155 unique trackables aligned 1:1 with firestore.rules (${stops.length} stops, ${visions.length} Visions, ${espers.length} Espers, ${subQuests.length} Sub Quests, ${caveMasters.length} Cave Masters, ${legendaryArms.length} Legendary Arms, ${adamantiteSources.length} Adamantite, ${fullBestiary.length} Bestiary entries, ${stealDropIndex.length} Steal/Drop items, ${trophies.length} Trophies / ${xboxGSum}G, zero placeholders).`,
 );

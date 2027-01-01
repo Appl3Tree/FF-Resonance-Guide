@@ -409,7 +409,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
         hp: '3,645 / 25,000',
         stagger: '800 (Adrastea)',
         weaknesses: 'Epimetheus: Lightning · Adrastea: Lightning, Water',
-        dropsOrSteal: 'Drops: Lightning Scroll I & II',
+        dropsOrSteal: 'Drops: Lightning Scroll I & II · Steal (Epimetheus): Iron Sandals',
         tactics: 'Heal fully before killing Epimetheus! Against Adrastea, guard and top off HP whenever “Charge Wave Cannon” appears.',
       },
       {
@@ -680,7 +680,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     trackableId: 'wt-10-ch4b-castle-enterprise',
     objectives: [
       'Warning — Unwarned Lock-In: Entering [[SPOILER:Ch. 4 Gunner|Jake]]’s room commits you straight into Zoldaad Castle until Chapter 4 ends (though the Castle reopens later via Castle Plaza). Save and stock supplies first!',
-      'Clear Zoldaad Dungeon: get the Dungeon Key from the soldiers and accept the guard’s free Turbo Ether. If you want the Vita Cloak, farm Lv. 28 Gargoyles in Zoldaad Castle while random battles are active (3% rare drop, reported). Don’t count on coming back for it later.',
+      'Clear Zoldaad Dungeon: get the Dungeon Key from the soldiers and accept the guard’s free Turbo Ether. If you want the Vita Cloak (3% rare drop, reported), farm Lv. 28 Gargoyles in Zoldaad Dungeon (34% battle rate — much faster than Zoldaad Castle’s 10%) before Chapter 4 ends; while both areas reopen for chests later, random battles there end after Chapter 4 (reported), and Chapter 5’s Lv. 35 Arcane Library Gargoyles do not drop Vita Cloak.',
       'Defeat the Emperor of Zoldaad in the Throne Room (use Carbuncle to bounce his status spells back while clearing his soldiers first).',
       'Defeat Lazarov (clear his varied test subjects first, then break Lazarov with Earth) followed by Evan aboard Enterprise (note one hero’s Vision is temporarily unequipped for Evan’s clash).',
       'Pick [[SPOILER:Ch. 4 Gunner|Jake]]’s permanent stat-boost dialogue choice at the close of Chapter 4 / start of Chapter 5.',
@@ -711,6 +711,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
         hp: '45,000 / 4,000',
         stagger: '700 (Lazarov)',
         weaknesses: 'Lazarov: Earth · Evan: None',
+        dropsOrSteal: 'Summon Steals: Mage’s Shard (No. 9), Earrings (The Hunger v5), Calm Armlet (No. 999)',
         tactics: 'Clear Lazarov’s test subjects first and focus Earth on Lazarov. Re-check your party’s equipped Visions once Chapter 5 begins.',
       },
     ],
@@ -787,11 +788,12 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
       {
         name: '[[SPOILER:Whirlpool Boss|Sephiroth]] (Optional Superboss)',
         level: 'Lv. 45',
-        hp: '250,000 × 3 phases',
-        weaknesses: 'Ph. 2 shifts Fire/Ice/Lightning/Wind · Ph. 3: Light',
-        resists: 'Ph. 3 absorbs Dark',
-        dropsOrSteal: 'Drop: Magicite Cryst · Unlocks [[SPOILER:Whirlpool Boss|Sephiroth]] Vision',
-        tactics: 'Come at Lv. 45–55 with Reraise and barriers for Octaslash. Use flexible spells in Phase 2 and Light magic in Phase 3.',
+        hp: '250,000 (single bar: Ph. 1 100–80%, Ph. 2 80–20%, Ph. 3 <20%)',
+        stagger: '3,500',
+        weaknesses: 'Ph. 2 opposite his Infusion: Water (Fire), Fire (Ice), Earth (Lightning), Ice (Wind) · Ph. 3: Light',
+        resists: 'Ph. 2 nullifies active Infusion element · Ph. 3 absorbs Dark',
+        dropsOrSteal: 'Drop: Magicite Cryst (8% reported) · Unlocks [[SPOILER:Whirlpool Boss|Sephiroth]] Vision',
+        tactics: 'Come at Lv. 45–55 with Reraise and barriers for Octaslash. Counter his Phase 2 Infusion with its opposite element (Water, Fire, Earth, or Ice) and finish Phase 3 with Light magic.',
       },
     ],
     inlineShops: [
@@ -866,7 +868,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
         hp: '85,000 / 78,000',
         weaknesses: 'Iron Giant: Lightning · Liquid Flame: Ice, Water',
         resists: 'Liquid Flame absorbs Fire · Both have high physical defense',
-        dropsOrSteal: 'Drop: Flame Scroll II',
+        dropsOrSteal: 'Drops: Chef’s Knife (Iron Giant) · Flame Scroll II (Liquid Flame)',
         tactics: 'Bring casters! Use Thundaga on Iron Giant and Blizzaga/Waterga on Liquid Flame.',
       },
       {
@@ -1211,7 +1213,7 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
     ],
     tips: [
       'Outfit ALL 8 party members with decent gear and Visions before the portal so reserve swaps in the All-Out Battle hit hard.',
-      'If you want to try [[SPOILER:Crater Superboss|Ultima Weapon]] early, leave the Great Hall by the east exit before stepping into the white portal and talk to Evan aboard the Airship (reported Chapter 8 unlock). The encounter is also available on a cleared save.',
+      'You may be able to unlock [[SPOILER:Crater Superboss|Ultima Weapon]] early in Chapter 8 by leaving the Great Hall via the east exit before the white portal and talking to Evan aboard the Airship (reported); if it does not trigger before the ending, it always unlocks once you load your cleared save.',
       'There is only one ending and no New Game+ — your starred Cleared Save is your permanent 100% file.',
     ],
     inlineBosses: [

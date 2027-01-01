@@ -12,6 +12,7 @@ export async function loadSearchDocuments(): Promise<SearchDocument[]> {
     import('./questsWorldData'),
     import('./armsGearData'),
     import('./bestiaryFarmingData'),
+    import('./fullBestiaryCatalog'),
     import('./trophiesPlatformsData'),
   ]).then(
     ([
@@ -20,6 +21,7 @@ export async function loadSearchDocuments(): Promise<SearchDocument[]> {
       questsMod,
       armsMod,
       bestiaryMod,
+      catalogMod,
       trophiesMod,
     ]) => {
       const docs: SearchDocument[] = [];
@@ -175,7 +177,42 @@ export async function loadSearchDocuments(): Promise<SearchDocument[]> {
           subtitle: `${foe.level} · ${foe.chapter} · ${foe.location}`,
           body: `Weak: ${foe.weaknesses} Resists: ${foe.resists} ${foe.dropsAndSteals} ${foe.tactics}`,
           view: 'bestiary',
-          badge: 'Bestiary',
+          query: foe.name,
+          bestiaryTab: 'curated',
+          badge: 'Boss Guide',
+        });
+      }
+
+      for (const entry of catalogMod.FULL_BESTIARY_CATALOG) {
+        const lootSummary = entry.forms
+          .flatMap((f) => [f.drop !== 'None' ? f.drop : '', f.steal !== 'None' ? f.steal : ''])
+          .filter(Boolean)
+          .join(' ');
+        docs.push({
+          id: `search-${entry.id}`,
+          title: entry.name,
+          subtitle: `${entry.levelDisplay} · ${entry.species} · ${entry.locations.join(', ')}`,
+          body: `HP ${entry.hpDisplay} Weak: ${entry.weaknesses} Resists: ${entry.resists} ${lootSummary}`,
+          view: 'bestiary',
+          query: entry.name,
+          bestiaryTab: 'catalog',
+          badge: entry.kind === 'boss' ? 'Bestiary Boss' : 'Bestiary Enemy',
+        });
+      }
+
+      for (const loot of catalogMod.STEAL_DROP_INDEX) {
+        const sourceText = loot.sources
+          .map((s) => `${s.enemyName} (${s.method} ${s.rateNote}, ${s.locations.join(', ')})`)
+          .join(' ');
+        docs.push({
+          id: `search-${loot.id}`,
+          title: loot.item,
+          subtitle: `${loot.category} · ${loot.sources.length} enemy source${loot.sources.length === 1 ? '' : 's'}`,
+          body: sourceText,
+          view: 'bestiary',
+          query: loot.item,
+          bestiaryTab: 'loot',
+          badge: 'Steal / Drop',
         });
       }
 
@@ -186,6 +223,7 @@ export async function loadSearchDocuments(): Promise<SearchDocument[]> {
           subtitle: `${farm.chapter} · ${farm.location}`,
           body: `${farm.yieldNote} ${farm.setup}`,
           view: 'bestiary',
+          bestiaryTab: 'curated',
           badge: `${farm.goal} Farm`,
         });
       }
@@ -211,6 +249,46 @@ export async function loadSearchDocuments(): Promise<SearchDocument[]> {
   return cachedDocumentsPromise;
 }
 
+interface IndexedSearchStrings {
+  safe: { title: string; subtitle: string; body: string; badge: string; haystack: string };
+  revealed: { title: string; subtitle: string; body: string; badge: string; haystack: string };
+}
+
+const searchStringCache = new WeakMap<SearchDocument, IndexedSearchStrings>();
+
+function getIndexedStrings(doc: SearchDocument): IndexedSearchStrings {
+  const existing = searchStringCache.get(doc);
+  if (existing) return existing;
+
+  const badge = doc.badge.toLowerCase();
+  const safeTitle = formatSpoilerText(doc.title, true).toLowerCase();
+  const safeSubtitle = formatSpoilerText(doc.subtitle, true).toLowerCase();
+  const safeBody = formatSpoilerText(doc.body, true).toLowerCase();
+
+  const revTitle = formatSpoilerText(doc.title, false).toLowerCase();
+  const revSubtitle = formatSpoilerText(doc.subtitle, false).toLowerCase();
+  const revBody = formatSpoilerText(doc.body, false).toLowerCase();
+
+  const entry: IndexedSearchStrings = {
+    safe: {
+      title: safeTitle,
+      subtitle: safeSubtitle,
+      body: safeBody,
+      badge,
+      haystack: `${safeTitle} ${safeSubtitle} ${badge} ${safeBody}`,
+    },
+    revealed: {
+      title: revTitle,
+      subtitle: revSubtitle,
+      body: revBody,
+      badge,
+      haystack: `${revTitle} ${revSubtitle} ${badge} ${revBody}`,
+    },
+  };
+  searchStringCache.set(doc, entry);
+  return entry;
+}
+
 export function searchDocuments(
   docs: SearchDocument[],
   query: string,
@@ -223,20 +301,17 @@ export function searchDocuments(
   const scored: { doc: SearchDocument; score: number }[] = [];
 
   for (const doc of docs) {
-    const title = formatSpoilerText(doc.title, spoilerSafe).toLowerCase();
-    const subtitle = formatSpoilerText(doc.subtitle, spoilerSafe).toLowerCase();
-    const body = formatSpoilerText(doc.body, spoilerSafe).toLowerCase();
-    const badge = doc.badge.toLowerCase();
-
-    const haystack = `${title} ${subtitle} ${badge} ${body}`;
-    if (!terms.every((term) => haystack.includes(term))) continue;
+    const idx = spoilerSafe ? getIndexedStrings(doc).safe : getIndexedStrings(doc).revealed;
+    if (!terms.every((term) => idx.haystack.includes(term))) continue;
 
     let score = 0;
-    if (title.includes(cleaned)) score += 100;
+    if (idx.title === cleaned) score += 200;
+    else if (idx.title.startsWith(cleaned)) score += 140;
+    else if (idx.title.includes(cleaned)) score += 100;
     for (const term of terms) {
-      if (title.includes(term)) score += 30;
-      if (subtitle.includes(term) || badge.includes(term)) score += 12;
-      if (body.includes(term)) score += 3;
+      if (idx.title.includes(term)) score += 30;
+      if (idx.subtitle.includes(term) || idx.badge.includes(term)) score += 12;
+      if (idx.body.includes(term)) score += 3;
     }
 
     scored.push({ doc, score });
